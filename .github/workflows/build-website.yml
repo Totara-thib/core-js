@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - tmp-ci-run
   workflow_dispatch: {}
 
 permissions:
@@ -29,15 +30,18 @@ jobs:
           ref: ${{ steps.extract_branch.outputs.branch }}
 
       - name: Setup SSH
+        if: github.repository == 'zloirock/core-js'
         uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.CI_SSH_KEY }}
 
       - name: Create run directory on remote server
+        if: github.repository == 'zloirock/core-js'
         run: |
           ssh -o StrictHostKeyChecking=no ci@${{ secrets.REMOTE_HOST }} "mkdir -p $RUN_DIR"
 
       - name: Copy runner file to remote server
+        if: github.repository == 'zloirock/core-js'
         uses: garygrossgarten/github-action-scp@0.10.0
         with:
           local: website/scripts/runner.mjs
@@ -47,6 +51,7 @@ jobs:
           privateKey: ${{ secrets.CI_SSH_KEY }}
 
       - name: Copy runner wrapper file to remote server
+        if: github.repository == 'zloirock/core-js'
         uses: garygrossgarten/github-action-scp@0.10.0
         with:
           local: website/scripts/runner.sh
@@ -56,6 +61,7 @@ jobs:
           privateKey: ${{ secrets.CI_SSH_KEY }}
 
       - name: Copy runner helpers file to remote server
+        if: github.repository == 'zloirock/core-js'
         uses: garygrossgarten/github-action-scp@0.10.0
         with:
           local: website/scripts/helpers.mjs
@@ -65,10 +71,11 @@ jobs:
           privateKey: ${{ secrets.CI_SSH_KEY }}
 
       - name: Run node runner.mjs on remote server
+        if: github.repository == 'zloirock/core-js'
         run: |
           ssh -o StrictHostKeyChecking=no ci@${{ secrets.REMOTE_HOST }} "cd /var/www/core-js/ && bash $RUN_DIR/runner.sh"
 
       - name: Remove run directory from remote server
-        if: always()
+        if: github.repository == 'zloirock/core-js'
         run: |
           ssh -o StrictHostKeyChecking=no ci@${{ secrets.REMOTE_HOST }} "rm -rf $RUN_DIR"

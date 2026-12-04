@@ -47,11 +47,11 @@ jobs:
       # the website runner waits for the bundles of the commit it builds and takes them once the commit is there, so the
       # commit goes last
       - name: Write commit of bundles
-        if: steps.extract_branch.outputs.upload == 'true'
+        if: github.repository == 'zloirock/core-js'
         run: echo "$GITHUB_SHA" > packages/core-js-bundle/commit
 
       - name: Copy files to server over SSH
-        if: steps.extract_branch.outputs.upload == 'true'
+        if: github.repository == 'zloirock/core-js'
         uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.REMOTE_HOST }}

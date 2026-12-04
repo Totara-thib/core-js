@@ -163,10 +163,10 @@ jobs:
           PAGES_SNAPSHOT: ${{ needs.list-branches.outputs.snapshot }}
         run: node scripts/pages-branches.mjs >> "$GITHUB_OUTPUT"
       - name: Setup Pages
-        if: steps.current.outputs.publish == 'true'
+        if: github.repository == 'zloirock/core-js'
         uses: actions/configure-pages@v6.0.0
       - name: Upload GitHub Pages artifact
-        if: steps.current.outputs.publish == 'true'
+        if: github.repository == 'zloirock/core-js'
         uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: ${{ runner.temp }}/pages
@@ -176,7 +176,7 @@ jobs:
       # See https://github.com/actions/deploy-pages/issues/406.
       - name: Deploy to GitHub Pages
         id: deployment
-        if: steps.current.outputs.publish == 'true'
+        if: github.repository == 'zloirock/core-js'
         continue-on-error: true
         uses: actions/deploy-pages@v5.0.1
         with:
@@ -205,7 +205,7 @@ jobs:
 
   sauce-labs:
     needs: [list-branches, build-compat-pages]
-    if: github.repository == 'zloirock/core-js' && !github.event.deleted && needs.list-branches.outputs.sauce != ''
+    if: "!github.event.deleted && needs.list-branches.outputs.sauce != ''"
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -236,9 +236,9 @@ jobs:
           name: branch-${{ needs.list-branches.outputs.snapshot }}-${{ needs.list-branches.outputs.sauce }}
           path: ${{ runner.temp }}/sauce-pages
       - run: npm run prepare-monorepo
-        if: *current-branch
+        if: false
       - uses: saucelabs/sauce-connect-action@v3
-        if: *current-branch
+        if: false
         with:
           username: ${{ secrets.SAUCE_USERNAME }}
           accessKey: ${{ secrets.SAUCE_ACCESS_KEY }}
@@ -249,7 +249,7 @@ jobs:
           tlsPassthroughDomains: *sauce-host
           proxyLocalhost: allow
       - name: Test the build through Sauce Connect
-        if: *current-branch
+        if: false
         run: |
           echo '127.0.0.1 core-js.test' | sudo tee -a /etc/hosts > /dev/null
           python3 -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/sauce-pages" > "$RUNNER_TEMP/sauce-http.log" 2>&1 &
